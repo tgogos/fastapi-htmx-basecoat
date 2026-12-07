@@ -9,7 +9,7 @@
  * - List URL sync, staff return, page-size
  * - Table facets and row selection
  * - Row-menu positioning
- * - HTMX settle / history (Basecoat reinit)
+ * - HTMX settle / history (Basecoat deferMutations + reinit)
  * - Theme bridge and colour palette
  * - Pending toast after full-page redirect
  */
@@ -471,11 +471,15 @@
       "data-code-block-initialized",
       "data-command-initialized",
       "data-combobox-initialized",
+      "data-context-menu-initialized",
       "data-drawer-initialized",
       "data-dropdown-menu-initialized",
       "data-input-otp-initialized",
+      "data-menubar-initialized",
+      "data-navigation-menu-initialized",
       "data-popover-initialized",
       "data-range-initialized",
+      "data-resizable-initialized",
       "data-select-initialized",
       "data-sidebar-initialized",
       "data-tabs-initialized",
@@ -488,19 +492,40 @@
     });
   }
 
+  // Hold Basecoat's MutationObserver during HTMX DOM work, then release and
+  // run initAll. Matches basecoat.deferMutations() from 1.4.0.
+  var basecoatMutationReleases = [];
+
+  function holdBasecoatMutations() {
+    if (window.basecoat && typeof window.basecoat.deferMutations === "function") {
+      basecoatMutationReleases.push(window.basecoat.deferMutations());
+    }
+  }
+
+  function releaseBasecoatMutations() {
+    var release = basecoatMutationReleases.pop();
+    if (typeof release === "function") {
+      release();
+    }
+  }
+
   document.addEventListener("htmx:after:history:push", function () {
     syncListFiltersFromUrl();
     syncTableFacetsFromUrl();
     syncStaffReturn();
     syncListNewLinks();
   });
+  document.body.addEventListener("htmx:before:swap", holdBasecoatMutations);
   document.body.addEventListener("htmx:after:settle", function () {
+    releaseBasecoatMutations();
     initBasecoat(false);
     syncTableSelection();
     syncTableFacetsFromUrl();
     syncListNewLinks();
   });
+  document.body.addEventListener("htmx:before:history:update", holdBasecoatMutations);
   document.body.addEventListener("htmx:after:history:update", function () {
+    releaseBasecoatMutations();
     initBasecoat(true);
   });
   syncListFiltersFromUrl();
