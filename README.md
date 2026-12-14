@@ -6,7 +6,7 @@ A FastAPI boilerplate you fork and grow, kept boring on purpose. The same app se
 
 ## What it uses
 
-- **FastAPI**, async on the request path. **Pydantic** validates HTTP input and output.
+- **FastAPI 0.165.2**, async on the request path. **Pydantic** validates HTTP input and output.
 - **SQLite**, with parameterized SQL and no ORM.
 - **Jinja** templates and **HTMX 4.0.2**. The shell is [Basecoat](https://basecoatui.com/introduction/) 1.4.5, shadcn/ui components shipped as CSS and JavaScript and vendored under `app/ui/static/vendor/basecoat/`. There is no Tailwind or npm build.
 - A cookie session and CSRF for the pages. Opaque Bearer tokens for `/api`.
