@@ -57,6 +57,17 @@
   flex-direction: column;
 }
 
+/* Keep a stored desktop collapse from flashing open before Basecoat starts. */
+@media (width >= 48rem) {
+  html[data-sidebar-open="false"] #sidebar:not([data-sidebar-initialized]) > nav {
+    translate: -100%;
+  }
+
+  html[data-sidebar-open="false"] #sidebar:not([data-sidebar-initialized]) + * {
+    margin-left: 0;
+  }
+}
+
 .shell-toggle {
   padding: 0.75rem 1rem 0;
 }

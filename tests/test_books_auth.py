@@ -378,6 +378,8 @@ class TestAuthWeb:
         assert auth_client.get("/ui/cheatsheet").status_code == 404
         assert 'class="shell-header"' in page.text
         assert 'aria-label="Breadcrumb"' in page.text
+        assert 'aria-label="Toggle sidebar"' in page.text
+        assert "sidebarOpen" in page.text
         assert 'aria-label="Toggle dark mode"' in page.text
         assert 'data-tooltip="Toggle dark mode"' in page.text
         assert 'data-side="bottom"' in page.text

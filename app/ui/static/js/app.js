@@ -12,6 +12,7 @@
  * - HTMX settle / history (Basecoat deferMutations + reinit)
  * - Autosubmit preference radios
  * - Theme bridge and colour palette
+ * - Desktop sidebar open preference
  * - Pending toast after full-page redirect
  */
 (function () {
@@ -139,6 +140,42 @@
       return;
     }
     region.toast(config);
+  }
+
+  function storedSidebarOpen() {
+    try {
+      return localStorage.getItem("sidebarOpen") !== "false";
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function applySidebarPreference() {
+    var sidebar = document.getElementById("sidebar");
+    if (!sidebar) {
+      return;
+    }
+    if (storedSidebarOpen()) {
+      sidebar.removeAttribute("data-initial-open");
+      document.documentElement.removeAttribute("data-sidebar-open");
+    } else {
+      sidebar.setAttribute("data-initial-open", "false");
+      document.documentElement.setAttribute("data-sidebar-open", "false");
+    }
+  }
+
+  function persistDesktopSidebar() {
+    var sidebar = document.getElementById("sidebar");
+    if (!sidebar || window.matchMedia("(width < 768px)").matches) {
+      return;
+    }
+    try {
+      localStorage.setItem(
+        "sidebarOpen",
+        sidebar.getAttribute("aria-hidden") === "true" ? "false" : "true"
+      );
+    } catch (_) {}
+    applySidebarPreference();
   }
 
   function initBasecoat(force) {
@@ -527,6 +564,7 @@
   document.body.addEventListener("htmx:before:history:update", holdBasecoatMutations);
   document.body.addEventListener("htmx:after:history:update", function () {
     releaseBasecoatMutations();
+    applySidebarPreference();
     initBasecoat(true);
   });
   syncListFiltersFromUrl();
@@ -681,6 +719,16 @@
   });
 
   syncColorControls();
+
+  /* --- Desktop sidebar open preference (header toggle) --- */
+
+  document.addEventListener("click", function (event) {
+    var button = event.target.closest('button[aria-controls="sidebar"]');
+    if (!button) {
+      return;
+    }
+    persistDesktopSidebar();
+  });
 
   /* --- Pending toast after a full-page redirect (server left #pending-toast) --- */
 

@@ -21,6 +21,9 @@
           ) {
             document.documentElement.setAttribute("data-color", color);
           }
+          if (localStorage.getItem("sidebarOpen") === "false") {
+            document.documentElement.setAttribute("data-sidebar-open", "false");
+          }
         } catch (_) {}
       })();
     </script>

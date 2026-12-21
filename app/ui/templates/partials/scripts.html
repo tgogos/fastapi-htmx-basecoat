@@ -1,4 +1,16 @@
-<script src="/static/vendor/basecoat/js/all.min.js"></script>
+<script>
+      (() => {
+        try {
+          var sidebar = document.getElementById("sidebar");
+          if (!sidebar || localStorage.getItem("sidebarOpen") !== "false") {
+            return;
+          }
+          sidebar.setAttribute("data-initial-open", "false");
+          sidebar.setAttribute("aria-hidden", "true");
+        } catch (_) {}
+      })();
+    </script>
+    <script src="/static/vendor/basecoat/js/all.min.js"></script>
     {% for src in extra_js or [] %}
     <script src="{{ src }}"></script>
     {% endfor %}
