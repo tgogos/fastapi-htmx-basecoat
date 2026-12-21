@@ -397,6 +397,11 @@ class TestAuthWeb:
         assert 'aria-current="page">Appearance</a>' in appearance.text
         assert 'action="/ui/shell"' in appearance.text
         assert 'action="/ui/view"' in appearance.text
+        assert 'data-autosubmit' in appearance.text
+        assert 'data-theme-switch' in appearance.text
+        assert 'data-appearance-color' in appearance.text
+        assert "Save shell" not in appearance.text
+        assert "Save view" not in appearance.text
         assert 'id="help"' in appearance.text
         csrf = appearance.text.split('name="csrf_token" value="', 1)[1].split('"', 1)[0]
         switched = auth_client.post(

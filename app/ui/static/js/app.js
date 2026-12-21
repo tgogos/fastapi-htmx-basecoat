@@ -10,6 +10,7 @@
  * - Table facets and row selection
  * - Row-menu positioning
  * - HTMX settle / history (Basecoat deferMutations + reinit)
+ * - Autosubmit preference radios
  * - Theme bridge and colour palette
  * - Pending toast after full-page redirect
  */
@@ -533,27 +534,73 @@
   syncStaffReturn();
   syncListNewLinks();
 
-  /* --- Theme bridge (Basecoat → document) and colour palette menu --- */
+  /* --- Autosubmit preference radios (Appearance shell / view) --- */
 
-  document.addEventListener("basecoat:themechange", function () {
-    document.documentElement.dispatchEvent(new CustomEvent("themechange"));
+  document.body.addEventListener("change", function (event) {
+    var input = event.target;
+    if (!input || input.type !== "radio") {
+      return;
+    }
+    var form = input.form;
+    if (!form || !form.hasAttribute("data-autosubmit")) {
+      return;
+    }
+    if (typeof form.requestSubmit === "function") {
+      form.requestSubmit();
+    } else {
+      form.submit();
+    }
   });
 
-  var colorThemes = ["default", "blue", "teal", "grey"];
+  /* --- Theme bridge (Basecoat → document) and colour palette menu --- */
 
-  function syncColorMenu() {
-    var current = document.documentElement.getAttribute("data-color") || "default";
-    document.querySelectorAll("[data-color-value]").forEach(function (item) {
-      item.setAttribute("aria-checked", item.getAttribute("data-color-value") === current ? "true" : "false");
+  function isDarkTheme() {
+    return document.documentElement.classList.contains("dark");
+  }
+
+  function syncThemeSwitches() {
+    var dark = isDarkTheme();
+    document.querySelectorAll("[data-theme-switch]").forEach(function (el) {
+      el.checked = dark;
     });
   }
 
-  document.addEventListener("click", function (event) {
-    var item = event.target.closest("[data-color-value]");
-    if (!item) {
+  document.addEventListener("basecoat:themechange", function () {
+    syncThemeSwitches();
+    document.documentElement.dispatchEvent(new CustomEvent("themechange"));
+  });
+
+  document.body.addEventListener("change", function (event) {
+    var input = event.target;
+    if (!input || !input.hasAttribute("data-theme-switch")) {
       return;
     }
-    var next = item.getAttribute("data-color-value");
+    var wantDark = Boolean(input.checked);
+    if (wantDark === isDarkTheme()) {
+      return;
+    }
+    if (window.basecoat && window.basecoat.theme && typeof window.basecoat.theme.toggle === "function") {
+      window.basecoat.theme.toggle();
+    } else {
+      syncThemeSwitches();
+    }
+  });
+
+  syncThemeSwitches();
+
+  var colorThemes = ["default", "blue", "teal", "grey"];
+  var colorLabels = {
+    default: "Default",
+    blue: "Blue",
+    teal: "Teal",
+    grey: "Grey",
+  };
+
+  function currentColorTheme() {
+    return document.documentElement.getAttribute("data-color") || "default";
+  }
+
+  function applyColorTheme(next) {
     if (colorThemes.indexOf(next) === -1) {
       return;
     }
@@ -565,10 +612,68 @@
     try {
       localStorage.setItem("colorTheme", next);
     } catch (_) {}
-    syncColorMenu();
+    syncColorControls();
     document.documentElement.dispatchEvent(new CustomEvent("themechange"));
+  }
+
+  function syncColorMenu() {
+    var current = currentColorTheme();
+    document.querySelectorAll("[data-color-value]").forEach(function (item) {
+      item.setAttribute(
+        "aria-checked",
+        item.getAttribute("data-color-value") === current ? "true" : "false"
+      );
+    });
+  }
+
+  function syncAppearanceColorSelect() {
+    var root = document.querySelector("[data-appearance-color]");
+    if (!root) {
+      return;
+    }
+    var current = currentColorTheme();
+    var label = root.querySelector("[data-appearance-color-label]");
+    var hidden = root.querySelector("[data-appearance-color-value]");
+    if (label) {
+      label.textContent = colorLabels[current] || colorLabels.default;
+    }
+    if (hidden) {
+      hidden.value = current;
+    }
+    root.querySelectorAll('[role="option"]').forEach(function (opt) {
+      opt.setAttribute(
+        "aria-selected",
+        opt.getAttribute("data-value") === current ? "true" : "false"
+      );
+    });
+  }
+
+  function syncColorControls() {
+    syncColorMenu();
+    syncAppearanceColorSelect();
+  }
+
+  document.addEventListener("click", function (event) {
+    var item = event.target.closest("[data-color-value]");
+    if (!item) {
+      return;
+    }
+    applyColorTheme(item.getAttribute("data-color-value"));
   });
-  syncColorMenu();
+
+  document.body.addEventListener("change", function (event) {
+    var el = event.target;
+    if (!el || !el.matches || !el.matches(".select[data-appearance-color]")) {
+      return;
+    }
+    var value =
+      event.detail && event.detail.value != null
+        ? String(event.detail.value)
+        : "";
+    applyColorTheme(value || "default");
+  });
+
+  syncColorControls();
 
   /* --- Pending toast after a full-page redirect (server left #pending-toast) --- */
 

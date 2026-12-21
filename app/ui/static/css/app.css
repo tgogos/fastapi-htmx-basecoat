@@ -269,15 +269,16 @@ html.dark .theme-switch .when-dark {
   }
 }
 
-.shell-choice .field,
-.view-choice .field {
-  max-width: 20rem;
+.settings-panel .fieldset {
+  gap: 0.75rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
 }
 
-.shell-choice .field > label,
-.view-choice .field > label {
-  box-sizing: border-box;
-  width: 100%;
+.settings-panel .select {
+  max-width: 16rem;
 }
 
 .settings-panel > section {
