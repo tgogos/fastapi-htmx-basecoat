@@ -31,7 +31,12 @@
   <input type="hidden" name="ordering" value="{{ ordering }}">
 
   <div class="field">
-    <label for="filter-q">Text</label>
+    <label for="filter-q" class="field-label-with-spinner">
+      Text
+      {% with indicator_id="books-indicator" %}
+      {% include "partials/request_spinner.html" %}
+      {% endwith %}
+    </label>
     <input class="input" id="filter-q" type="search" name="q" value="{{ q }}" placeholder="Title, author, or ISBN" autocomplete="off">
   </div>
   <div class="field">
@@ -71,7 +76,6 @@
   <div class="span-2 row-actions">
     <button class="btn" data-variant="outline" type="submit">Apply years</button>
     <a href="/ui/books/search">Clear all</a>
-    <span id="books-indicator" class="htmx-indicator muted" role="status" aria-live="polite">Loading</span>
   </div>
   <p class="span-2 muted">Selects and search update live. Year fields update when you leave the field or press Apply years.</p>
 </form>

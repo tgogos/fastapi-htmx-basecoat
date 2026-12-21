@@ -310,6 +310,10 @@ class TestAuthWeb:
         )
         assert "Add book" in response.text
         assert 'id="book-title"' not in response.text
+        assert 'class="field-label-with-spinner"' in response.text
+        assert 'id="books-indicator"' in response.text
+        assert "request-spinner" in response.text
+        assert ">Loading</p>" not in response.text
 
         resorted = auth_client.get("/ui/books", params={"ordering": "-author"})
         assert 'aria-sort="descending"' in resorted.text
@@ -555,6 +559,9 @@ class TestAuthWeb:
         assert page.status_code == 200
         assert "Search books" in page.text
         assert 'name="category"' in page.text
+        assert 'class="field-label-with-spinner"' in page.text
+        assert 'id="books-indicator"' in page.text
+        assert "request-spinner" in page.text
         assert "Sci-Fi" in page.text or "Fantasy" in page.text
 
         filtered = auth_client.get(
@@ -592,6 +599,9 @@ class TestAuthWeb:
         page = auth_client.get("/ui/books/table")
         assert page.status_code == 200
         assert "Books table" in page.text
+        assert 'class="page-title-with-spinner"' in page.text
+        assert 'id="books-table-indicator"' in page.text
+        assert "request-spinner" in page.text
         assert "Select all on this page" in page.text
         assert "return_to=table" in page.text
         assert 'data-list-new="/ui/books/new"' in page.text

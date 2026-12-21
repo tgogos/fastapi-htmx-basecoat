@@ -38,7 +38,11 @@ def test_staff_list_is_admin_only(client: TestClient):
     login_as(client, os.environ["DEMO_USERNAME"], os.environ["DEMO_PASSWORD"])
     page = client.get("/ui/admin/users")
     assert page.status_code == 200
-    assert "<h1>Users</h1>" in page.text
+    assert "page-title-with-spinner" in page.text
+    assert ">Users" in page.text
+    assert 'id="staff-indicator"' in page.text
+    assert "request-spinner" in page.text
+    assert ">Loading</p>" not in page.text
     assert ">Staff</span>" not in page.text
     assert "Add user" in page.text
     assert "Display name" in page.text

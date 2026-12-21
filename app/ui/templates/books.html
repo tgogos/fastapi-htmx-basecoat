@@ -14,8 +14,6 @@
   {% include "partials/add_book_action.html" %}
 </div>
 
-<p id="books-indicator" class="htmx-indicator muted" role="status" aria-live="polite">Loading</p>
-
 <form
   id="books-filters"
   data-list-filters
@@ -33,7 +31,12 @@
   <input type="hidden" name="size" value="{{ size }}">
   <input type="hidden" name="ordering" value="{{ ordering }}">
   <div class="field">
-    <label for="books-q">Search</label>
+    <label for="books-q" class="field-label-with-spinner">
+      Search
+      {% with indicator_id="books-indicator" %}
+      {% include "partials/request_spinner.html" %}
+      {% endwith %}
+    </label>
     <input
       class="input"
       id="books-q"

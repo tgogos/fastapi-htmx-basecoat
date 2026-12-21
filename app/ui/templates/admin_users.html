@@ -8,7 +8,12 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Users</h1>
+    <h1 class="page-title-with-spinner">
+      Users
+      {% with indicator_id="staff-indicator" %}
+      {% include "partials/request_spinner.html" %}
+      {% endwith %}
+    </h1>
     <p class="muted">Sign-in names, display names, and roles for people who use this environment.</p>
   </div>
   <a class="btn" data-icon="inline-start" data-staff-return href="/ui/admin/users/new?return_to={{ list_href|urlencode }}">
@@ -17,7 +22,6 @@
   </a>
 </div>
 
-<p id="staff-indicator" class="htmx-indicator muted" role="status" aria-live="polite">Loading</p>
 <div class="table-controls">
   <form
     id="staff-filters"
