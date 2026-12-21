@@ -23,6 +23,13 @@ from app.auth.users import (
     set_display_name,
     set_password,
 )
+from app.ui.pagination import (
+    DEFAULT_PAGE_SIZE,
+    PAGE_SIZES,
+    apply_page_size_cookie,
+    current_page_size_preference,
+    page_size,
+)
 from app.ui.paths import TEMPLATES_DIR
 from app.ui.shell import (
     CONTENT_WIDTH_COOKIE,
@@ -85,6 +92,8 @@ def shell_ctx(
         "main_class": main_class,
         "shell_layout": current_shell_layout(request),
         "content_width": current_content_width(request),
+        "page_size": current_page_size_preference(request),
+        "page_sizes": PAGE_SIZES,
     }
 
 
@@ -303,6 +312,23 @@ async def set_content_width(
         samesite="lax",
         path="/",
     )
+    return response
+
+
+@router.post(
+    "/page-size",
+    dependencies=[Depends(require_user_html), Depends(verify_csrf)],
+)
+async def set_page_size(
+    size: str = Form(...),
+    next_url: str = Form("/ui/settings/appearance", alias="next"),
+):
+    try:
+        choice = page_size(int(size))
+    except ValueError:
+        choice = DEFAULT_PAGE_SIZE
+    response = RedirectResponse(url=safe_shell_next(next_url), status_code=303)
+    apply_page_size_cookie(response, choice)
     return response
 
 

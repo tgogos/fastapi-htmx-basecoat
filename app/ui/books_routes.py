@@ -26,6 +26,7 @@ from app.ui.pagination import (
     PAGE_SIZES,
     page_size,
     page_window,
+    resolve_list_size,
     sort_column_state,
 )
 from app.ui.paths import TEMPLATES_DIR
@@ -290,7 +291,7 @@ def _plain_list(
 def _list_place(
     request: Request,
     page: int = Query(1, ge=1),
-    size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=100),
+    size: int | None = Query(None),
     ordering: str | None = Query(None),
     q: str | None = Query(None),
     added_by_user_id: int | None = Query(None),
@@ -305,6 +306,7 @@ def _list_place(
     """
     if not _has_list_query(request):
         return {"list_href": "/ui/books", "carry_query": "", "active": "books"}
+    size = resolve_list_size(request, size)
     if return_to == "table":
         return _table_place(
             page=page,
@@ -807,10 +809,11 @@ async def books_page(
     request: Request,
     user: HtmlUserDep,
     page: int = Query(1, ge=1),
-    size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=100),
+    size: int | None = Query(None),
     ordering: str | None = Query(None),
     q: str | None = Query(None),
 ):
+    size = resolve_list_size(request, size)
     data = await _books_page_data(
         base_path="/ui/books",
         page=page,
@@ -831,7 +834,7 @@ async def books_search_page(
     request: Request,
     user: HtmlUserDep,
     page: int = Query(1, ge=1),
-    size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=100),
+    size: int | None = Query(None),
     ordering: str | None = Query(None),
     q: str | None = Query(None),
     category: str | None = Query(None),
@@ -847,6 +850,7 @@ async def books_search_page(
     except ValueError:
         return HTMLResponse("Invalid filter value", status_code=400)
 
+    size = resolve_list_size(request, size)
     users = await list_users()
     added_by_label = None
     if added_by is not None:
@@ -885,10 +889,11 @@ async def books_table_page(
     request: Request,
     user: HtmlUserDep,
     page: int = Query(1, ge=1),
-    size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=100),
+    size: int | None = Query(None),
     ordering: str | None = Query(None),
     q: str | None = Query(None),
 ):
+    size = resolve_list_size(request, size)
     data = await _books_table_page_data(
         page=page,
         size=size,
@@ -914,10 +919,11 @@ async def delete_selected_books(
     request: Request,
     user: HtmlEditorDep,
     page: int = Query(1, ge=1),
-    size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=100),
+    size: int | None = Query(None),
     ordering: str | None = Query(None),
     q: str | None = Query(None),
 ):
+    size = resolve_list_size(request, size)
     form = await request.form()
     selected = [str(book_id) for book_id in form.getlist("ids") if str(book_id)][:100]
     categories = list(request.query_params.getlist("category"))
@@ -1329,7 +1335,7 @@ async def delete_book(
     book_id: str,
     user: HtmlEditorDep,
     page: int = Query(1, ge=1),
-    size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=100),
+    size: int | None = Query(None),
     ordering: str | None = Query(None),
     q: str | None = Query(None),
     added_by_user_id: str | None = Query(None),
@@ -1338,6 +1344,7 @@ async def delete_book(
     return_to: str = Query("list"),
     redirect: int = Query(0, ge=0, le=1),
 ):
+    size = resolve_list_size(request, size)
     await books_repo.delete_book(book_id)
     categories = list(request.query_params.getlist("category"))
     availability = list(request.query_params.getlist("available"))

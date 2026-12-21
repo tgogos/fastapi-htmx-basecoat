@@ -88,6 +88,27 @@ app.add_middleware(
     https_only=False,
 )
 
+
+@app.middleware("http")
+async def remember_page_size_preference(request: Request, call_next):
+    """When a list URL carries an allowlisted ``size``, refresh the preference cookie."""
+    response = await call_next(request)
+    if request.method != "GET":
+        return response
+    raw = request.query_params.get("size")
+    if raw is None:
+        return response
+    from app.ui.pagination import PAGE_SIZES, apply_page_size_cookie
+
+    try:
+        value = int(raw)
+    except ValueError:
+        return response
+    if value in PAGE_SIZES:
+        apply_page_size_cookie(response, value)
+    return response
+
+
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 

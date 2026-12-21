@@ -2,14 +2,48 @@
 
 from __future__ import annotations
 
+from starlette.requests import Request
+from starlette.responses import Response
+
 PAGE_SIZES = (10, 25, 50, 100)
 DEFAULT_PAGE_SIZE = 10
+PAGE_SIZE_COOKIE = "page_size"
 
 
-def page_size(size: int) -> int:
+def page_size(size: int | None) -> int:
+    """Allowlist a size. Invalid or None → default."""
     if size in PAGE_SIZES:
-        return size
+        return int(size)
     return DEFAULT_PAGE_SIZE
+
+
+def current_page_size_preference(request: Request) -> int:
+    raw = request.cookies.get(PAGE_SIZE_COOKIE, "")
+    try:
+        value = int(raw)
+    except ValueError:
+        return DEFAULT_PAGE_SIZE
+    return page_size(value)
+
+
+def resolve_list_size(request: Request, size: int | None) -> int:
+    """URL ``size`` when allowlisted; otherwise the preference cookie; else default."""
+    if size is not None and size in PAGE_SIZES:
+        return size
+    return current_page_size_preference(request)
+
+
+def apply_page_size_cookie(response: Response, size: int) -> None:
+    if size not in PAGE_SIZES:
+        return
+    response.set_cookie(
+        PAGE_SIZE_COOKIE,
+        str(size),
+        max_age=60 * 60 * 24 * 365,
+        httponly=True,
+        samesite="lax",
+        path="/",
+    )
 
 
 def page_window(page: int, total_pages: int) -> list[int | None]:

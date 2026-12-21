@@ -270,7 +270,7 @@ def test_staff_list_uses_the_table_contract(auth_client: TestClient):
     assert body.find("zzz") < body.find("aaa")
 
     fallback = auth_client.get("/ui/admin/users", params={"ordering": "not-a-column"})
-    assert 'href="/ui/admin/users?page=1&amp;size=10&amp;ordering=-username"' in fallback.text
+    assert 'href="/ui/admin/users?page=1&amp;size=100&amp;ordering=-username"' in fallback.text
 
     first = auth_client.get("/ui/admin/users", params={"size": 10})
     assert "Page 1 of 2" in first.text

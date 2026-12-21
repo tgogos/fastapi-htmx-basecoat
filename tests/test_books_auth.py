@@ -404,6 +404,7 @@ class TestAuthWeb:
         assert 'data-autosubmit' in appearance.text
         assert 'data-theme-switch' in appearance.text
         assert 'data-appearance-color' in appearance.text
+        assert 'action="/ui/page-size"' in appearance.text
         assert "Save shell" not in appearance.text
         assert "Save view" not in appearance.text
         assert 'id="help"' in appearance.text
@@ -457,6 +458,41 @@ class TestAuthWeb:
         )
         assert rejected.status_code == 303
         assert "content_width=centered" in rejected.headers["set-cookie"]
+
+    def test_page_size_cookie(self, auth_client: TestClient):
+        page = auth_client.get("/ui/settings/appearance")
+        assert 'action="/ui/page-size"' in page.text
+        assert ">Rows per page</h3>" in page.text
+        assert 'id="page-size-0"' not in page.text
+        csrf = page.text.split('name="csrf_token" value="', 1)[1].split('"', 1)[0]
+        switched = auth_client.post(
+            "/ui/page-size",
+            data={"csrf_token": csrf, "size": "50", "next": "/ui/books"},
+            follow_redirects=False,
+        )
+        assert switched.status_code == 303
+        assert switched.headers["location"] == "/ui/books"
+        assert "page_size=50" in switched.headers["set-cookie"]
+
+        books = auth_client.get("/ui/books")
+        assert "data-list-page-size" in books.text
+        assert ">50</span>" in books.text
+        assert 'data-value="0"' not in books.text
+
+        remembered = auth_client.get("/ui/books?size=25", follow_redirects=False)
+        assert "page_size=25" in remembered.headers.get("set-cookie", "")
+
+        rejected = auth_client.post(
+            "/ui/page-size",
+            data={"csrf_token": csrf, "size": "7", "next": "/ui/settings/appearance"},
+            follow_redirects=False,
+        )
+        assert rejected.status_code == 303
+        assert "page_size=10" in rejected.headers["set-cookie"]
+
+        api = auth_client.get("/api/books/")
+        assert api.status_code == 200
+        assert api.json()["size"] == 10
         assert auth_client.get("/ui/settings").text.count('data-width="centered"') == 1
 
     def test_books_hx_partial_and_search(self, auth_client: TestClient):
@@ -746,7 +782,9 @@ class TestAuthWeb:
         assert f'href="/ui/books/{book_id}/edit"' in detail.text
 
         listed = auth_client.get("/ui/books")
-        assert f'href="/ui/books/{book_id}"' in listed.text
+        assert f"/ui/books/{book_id}" in listed.text
+        assert ">50</span>" not in listed.text
+        assert ">25</span>" in listed.text
 
         edit = auth_client.get(f"/ui/books/{book_id}/edit")
         assert edit.status_code == 200
@@ -839,7 +877,7 @@ class TestAuthWeb:
             params={"q": "Ada", "category": "fiction", "return_to": "search"},
         )
         assert (
-            'href="/ui/books/search?page=1&amp;size=10&amp;ordering=title&amp;q=Ada&amp;category=fiction"'
+            'href="/ui/books/search?page=1&amp;size=25&amp;ordering=title&amp;q=Ada&amp;category=fiction"'
             in search.text
         )
 

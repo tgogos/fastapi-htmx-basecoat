@@ -43,6 +43,7 @@ from app.ui.pagination import (
     PAGE_SIZES,
     page_size,
     page_window,
+    resolve_list_size,
     sort_column_state,
 )
 from app.ui.paths import TEMPLATES_DIR
@@ -256,10 +257,11 @@ async def staff_page(
     request: Request,
     user: HtmlAdminDep,
     page: int = Query(1, ge=1),
-    size: int = Query(DEFAULT_PAGE_SIZE, ge=1, le=100),
+    size: int | None = Query(None),
     ordering: str | None = Query(None),
     q: str = Query(""),
 ):
+    size = resolve_list_size(request, size)
     data = await _staff_list_data(
         page=page,
         size=size,
