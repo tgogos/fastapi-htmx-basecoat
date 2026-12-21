@@ -18,6 +18,7 @@ from app.auth.deps import (
 from app.auth.users import list_users, role_at_least
 from app.db import books as books_repo
 from app.db.books import BOOK_CATEGORIES, normalize_category
+from app.ui.list_return import with_query
 from app.ui.pages_routes import render_not_found
 from app.ui.shell import current_content_width, current_shell_layout
 from app.ui.pagination import (
@@ -332,16 +333,12 @@ def _list_place(
 
 def _book_page_urls(book_id: str, place: dict[str, str]) -> dict[str, str]:
     carry = place["carry_query"]
-    suffix = f"?{carry}" if carry else ""
-    delete_href = f"/ui/books/{book_id}?redirect=1"
-    if carry:
-        delete_href = f"{delete_href}&{carry}"
     return {
         "list_href": place["list_href"],
         "carry_query": carry,
-        "detail_href": f"/ui/books/{book_id}{suffix}",
-        "edit_href": f"/ui/books/{book_id}/edit{suffix}",
-        "delete_href": delete_href,
+        "detail_href": with_query(f"/ui/books/{book_id}", carry),
+        "edit_href": with_query(f"/ui/books/{book_id}/edit", carry),
+        "delete_href": with_query(f"/ui/books/{book_id}?redirect=1", carry),
         "active": place["active"],
     }
 

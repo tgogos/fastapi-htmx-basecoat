@@ -283,10 +283,11 @@ Some forms carry a “where next” value so the browser returns to the same lis
 | Pattern | Where | Rule |
 |---------|--------|------|
 | Token → server builds URL | Books (`return_to=list\|search\|table`, list query via `_list_place`) | Client does not supply the redirect path |
+| Allowlisted list query | A second list with one URL (`app/ui/list_return.py`) | Edit and detail links append only the list’s allowlisted keys; Cancel and save rebuild the list URL from those keys |
 | Path allowlist | Staff (`_staff_return`) | Only `/ui/admin/users` or that path with a query |
 | Relative path only | Shell / view (`safe_shell_next` → `safe_relative_path` in `app/ui/redirects.py`) | Leading `/`, no scheme/host; strip `\`; else fallback |
 
-Prefer the token pattern for new list flows. CodeQL may still flag helpers; dismiss with a note pointing at this section when the check is already in place.
+Books keep `_list_place`: it validates page, size, and ordering, and it maps `return_to` to a destination the server chooses. `list_return.py` is the copy source for a list that has one path and a known set of query keys. Book detail, edit, and delete links append the carry with `with_query`. Prefer the token or allowlisted-query pattern for new list flows. Do not use `history.back()`, a session “last list”, or a free-form `return_to` path for catalog lists. CodeQL may still flag helpers; dismiss with a note pointing at this section when the check is already in place.
 
 ## Logging
 
