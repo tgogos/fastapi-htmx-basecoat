@@ -13,7 +13,12 @@
             document.documentElement.classList.add("dark");
           }
           const color = localStorage.getItem("colorTheme");
-          if (color === "blue" || color === "teal" || color === "grey") {
+          if (
+            color === "graphite" ||
+            color === "nature" ||
+            color === "mocha-mousse" ||
+            color === "perpetuity"
+          ) {
             document.documentElement.setAttribute("data-color", color);
           }
         } catch (_) {}

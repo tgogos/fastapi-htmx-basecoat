@@ -588,12 +588,19 @@
 
   syncThemeSwitches();
 
-  var colorThemes = ["default", "blue", "teal", "grey"];
+  var colorThemes = [
+    "default",
+    "graphite",
+    "nature",
+    "mocha-mousse",
+    "perpetuity",
+  ];
   var colorLabels = {
     default: "Default",
-    blue: "Blue",
-    teal: "Teal",
-    grey: "Grey",
+    graphite: "Graphite",
+    nature: "Nature",
+    "mocha-mousse": "Mocha Mousse",
+    perpetuity: "Perpetuity",
   };
 
   function currentColorTheme() {

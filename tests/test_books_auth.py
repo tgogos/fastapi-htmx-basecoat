@@ -382,7 +382,18 @@ class TestAuthWeb:
         assert 'data-tooltip="Toggle dark mode"' in page.text
         assert 'data-side="bottom"' in page.text
         assert 'aria-label="Color theme"' in page.text
-        assert 'data-color-value="teal"' in page.text
+        assert 'data-color-value="default"' in page.text
+        assert 'data-color-value="blue"' not in page.text
+        assert 'data-color-value="teal"' not in page.text
+        assert 'data-color-value="grey"' not in page.text
+        assert 'data-color-value="graphite"' in page.text
+        assert "Graphite" in page.text
+        assert 'data-color-value="nature"' in page.text
+        assert "Nature" in page.text
+        assert 'data-color-value="mocha-mousse"' in page.text
+        assert "Mocha Mousse" in page.text
+        assert 'data-color-value="perpetuity"' in page.text
+        assert "Perpetuity" in page.text
         assert 'id="account-menu"' in page.text
         assert 'role="menuitem" href="/ui/settings"' in page.text
         assert 'action="/auth/logout"' in page.text
@@ -404,6 +415,14 @@ class TestAuthWeb:
         assert 'data-autosubmit' in appearance.text
         assert 'data-theme-switch' in appearance.text
         assert 'data-appearance-color' in appearance.text
+        assert 'data-value="graphite"' in appearance.text
+        assert "Graphite" in appearance.text
+        assert 'data-value="nature"' in appearance.text
+        assert "Nature" in appearance.text
+        assert 'data-value="mocha-mousse"' in appearance.text
+        assert "Mocha Mousse" in appearance.text
+        assert 'data-value="perpetuity"' in appearance.text
+        assert "Perpetuity" in appearance.text
         assert 'action="/ui/page-size"' in appearance.text
         assert "Save shell" not in appearance.text
         assert "Save view" not in appearance.text
